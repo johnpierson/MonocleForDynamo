@@ -2,10 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using Dynamo.Controls;
 using Dynamo.Graph.Nodes;
 using Dynamo.Logging;
 using Dynamo.Models;
+using Dynamo.Selection;
 using Dynamo.ViewModels;
 using Dynamo.Views;
 using Xceed.Wpf.AvalonDock.Controls;
@@ -290,6 +294,10 @@ namespace MonocleViewExtension.NodeSwapper
                         Model.dynamoViewModel.ExecuteCommand(addToGroup);
                     }
                 }
+
+                // Selecting the group also selected every node in it. Clear that so the next
+                // paint-brush click does not start with the whole group selected (#78).
+                DynamoSelection.Instance.ClearSelection();
             }
            
             DynamoModel.DeleteModelCommand delete = new DynamoModel.DeleteModelCommand(NodeToSwap.NodeModel.GUID);
@@ -309,11 +317,26 @@ namespace MonocleViewExtension.NodeSwapper
 
         }
 
+        private static NodeViewModel NodeUnderCursor(MouseEventArgs e)
+        {
+            var current = e.OriginalSource as DependencyObject;
+            while (current != null)
+            {
+                if (current is NodeView nodeView) return nodeView.ViewModel;
+
+                current = current is Visual
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+
+            return null;
+        }
+
         private void WsViewOnMouseUp(object sender, MouseButtonEventArgs e)
         {
             if (_currentStep == 0)
             {
-                NodeToSwapTo = Model.Selection();
+                NodeToSwapTo = Model.Selection(NodeUnderCursor(e));
 
                 if (NodeToSwapTo != null)
                 {
@@ -335,7 +358,7 @@ namespace MonocleViewExtension.NodeSwapper
 
             if (_currentStep == 1)
             {
-                NodeToSwap = Model.Selection();
+                NodeToSwap = Model.Selection(NodeUnderCursor(e));
                 if (NodeToSwap != null && NodeToSwapTo != null &&
                     NodeToSwap.NodeModel.GUID != NodeToSwapTo.NodeModel.GUID)
                 {

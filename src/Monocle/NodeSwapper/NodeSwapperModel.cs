@@ -25,13 +25,13 @@ namespace MonocleViewExtension.NodeSwapper
             dynamoViewModel.HomeSpace.RunSettings.RunType = RunType.Manual;
         }
 
-        public NodeViewModel Selection(string mode = "")
+        public NodeViewModel Selection(NodeViewModel clickedNode = null)
         {
-            if (!dynamoViewModel.CurrentSpaceViewModel.HasSelection) return null;
-
+            // The node under the cursor wins. Otherwise only use an unambiguous selection: taking the
+            // first selected node in placement order swaps the wrong node when a group is selected (#78).
             // A workspace selection can contain notes or groups without containing a node.
             // Treat that as no node so callers can cancel cleanly instead of throwing.
-            return dynamoViewModel.CurrentSpaceViewModel.Nodes.FirstOrDefault(n => n.NodeModel.IsSelected);
+            return NodeSwapTargetResolver.Resolve(dynamoViewModel.CurrentSpaceViewModel.Nodes, n => n.NodeModel.IsSelected, clickedNode);
         }
        
     }

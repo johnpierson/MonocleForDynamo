@@ -7,6 +7,7 @@ using MonocleExtension;
 using MonocleViewExtension.BetterSave;
 using MonocleViewExtension.Foca;
 using MonocleViewExtension.NodeDocumentation;
+using MonocleViewExtension.NodeSwapper;
 using MonocleViewExtension.Utilities;
 
 namespace Monocle.RegressionTests
@@ -25,6 +26,7 @@ namespace Monocle.RegressionTests
                 TestFocaCodeGeneration();
                 TestDynamoBuildVersionFallbacks();
                 TestSettingsRoundTripAndAtomicLoad(testRoot);
+                TestNodeSwapTargetResolution();
                 Console.WriteLine("Monocle regression tests passed.");
                 return 0;
             }
@@ -195,6 +197,19 @@ namespace Monocle.RegressionTests
             {
                 File.SetAttributes(settingsPath, FileAttributes.Normal);
             }
+        }
+
+        private static void TestNodeSwapTargetResolution()
+        {
+            // Workspace (placement) order: "First" was placed before the node the user clicks.
+            var nodes = new[] { "First", "Second", "Clicked", "Last" };
+            var wholeGroupSelected = new System.Collections.Generic.HashSet<string>(nodes);
+
+            Assert(NodeSwapTargetResolver.Resolve(nodes, wholeGroupSelected.Contains, "Clicked") == "Clicked", "Node Swapper did not swap the clicked node while its group was selected (#78).");
+            Assert(NodeSwapTargetResolver.Resolve(nodes, wholeGroupSelected.Contains, null) == null, "Node Swapper guessed a node from an ambiguous selection (#78).");
+            Assert(NodeSwapTargetResolver.Resolve(nodes, n => n == "Second", null) == "Second", "Node Swapper ignored a single selected node.");
+            Assert(NodeSwapTargetResolver.Resolve(nodes, n => n == "Second", "Last") == "Last", "Node Swapper preferred a stale selection over the clicked node.");
+            Assert(NodeSwapTargetResolver.Resolve(nodes, n => false, null) == null, "Node Swapper returned a node with nothing selected.");
         }
 
         private sealed class UnserializableSettings : Settings.MonocleSettings
