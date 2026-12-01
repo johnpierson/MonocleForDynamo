@@ -9,7 +9,6 @@ using Dynamo.Controls;
 using Dynamo.Graph.Nodes;
 using Dynamo.Logging;
 using Dynamo.Models;
-using Dynamo.Selection;
 using Dynamo.ViewModels;
 using Dynamo.Views;
 using Xceed.Wpf.AvalonDock.Controls;
@@ -297,7 +296,10 @@ namespace MonocleViewExtension.NodeSwapper
 
                 // Selecting the group also selected every node in it. Clear that so the next
                 // paint-brush click does not start with the whole group selected (#78).
-                DynamoSelection.Instance.ClearSelection();
+                // DynamoSelection is internal; an empty SelectModelCommand is the public API
+                // for clearing the selection (SelectModelImpl treats Guid.Empty as clear).
+                Model.dynamoViewModel.ExecuteCommand(
+                    new DynamoModel.SelectModelCommand(Guid.Empty, ModifierKeys.None));
             }
            
             DynamoModel.DeleteModelCommand delete = new DynamoModel.DeleteModelCommand(NodeToSwap.NodeModel.GUID);
