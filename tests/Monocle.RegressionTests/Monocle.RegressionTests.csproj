@@ -15,6 +15,7 @@
     <Compile Include="..\..\src\Monocle\Foca\FocaCodeGenerator.cs" Link="FocaCodeGenerator.cs" />
     <Compile Include="..\..\src\Monocle\NodeDocumentation\DocumentationImagePaths.cs" Link="DocumentationImagePaths.cs" />
     <Compile Include="..\..\src\Monocle\NodeDocumentation\NodeDocumentation.cs" Link="NodeDocumentation.cs" />
+    <Compile Include="..\..\src\Monocle\NodeSwapper\NodeSwapTargetResolver.cs" Link="NodeSwapTargetResolver.cs" />
     <Compile Include="..\..\src\Monocle\Utilities\Settings.cs" Link="Settings.cs" />
   </ItemGroup>
 </Project>
