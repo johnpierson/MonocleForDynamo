@@ -23,6 +23,8 @@ monocle is available under the BSD 3-Clause license. A simplified version of thi
 - Standard Views
 - UI Conformity for Revit
 
+Looking for shortcuts? See the [keyboard shortcuts](keyboard-shortcuts.html) page.
+
 
 ## Style Guide
 _branding guidelines for this?!_
